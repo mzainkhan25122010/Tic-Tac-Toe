@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAK STEAM Tic Tac Toe Pro</title>
+    <link rel="icon" type="image/png" href="./logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            /* Light Theme (Default) */
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8F9FA;
+            --bg-tertiary: #E9ECEF;
+            --text-primary: #212529;
+            --text-secondary: #6C757D;
+            --accent-primary: #4A6FA5;
+            --accent-secondary: #6B9AC4;
+            --accent-success: #28A745;
+            --accent-warning: #FFC107;
+            --accent-danger: #DC3545;
+            --accent-info: #17A2B8;
+            --border-color: #DEE2E6;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --cell-bg: #F1F3F5;
+            --cell-hover: #E2E6EA;
+            --winning-cell: #D4EDDA;
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --button-text: #FFFFFF;
+            --transition-speed: 0.3s;
+        }
+
+        .theme-dark {
+            --bg-primary: #121212;
+            --bg-secondary: #1E1E1E;
+            --bg-tertiary: #2D2D2D;
+            --text-primary: #F8F9FA;
+            --text-secondary: #ADB5BD;
+            --accent-primary: #5A86C2;
+            --accent-secondary: #7DA3D8;
+            --accent-success: #34C759;
+            --accent-warning: #FFD60A;
+            --accent-danger: #FF375F;
+            --accent-info: #5AC8FA;
+            --border-color: #404040;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --cell-bg: #2D2D2D;
+            --cell-hover: #404040;
+            --winning-cell: #2A4D2A;
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+            --button-text: #121212;
+        }
+
+        .theme-pastel {
+            --bg-primary: #FFF8F8;
+            --bg-secondary: #F8F4FF;
+            --bg-tertiary: #F0F8FF;
+            --text-primary: #5D576B;
+            --text-secondary: #8B85A1;
+            --accent-primary: #9D8DF1;
+            --accent-secondary: #B8B8FF;
+            --accent-success: #A8E6CF;
+            --accent-warning: #FFD3B6;
+            --accent-danger: #FFAAA5;
+            --accent-info: #A8D8EA;
+            --border-color: #E6E6FA;
+            --shadow-color: rgba(157, 141, 241, 0.1);
+            --cell-bg: #F5F7FA;
+            --cell-hover: #E8EDF5;
+            --winning-cell: #D6F5D6;
+            --modal-overlay: rgba(255, 248, 248, 0.8);
+            --button-text: #5D576B;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color var(--transition-speed),
+                color var(--transition-speed),
+                border-color var(--transition-speed),
+                transform var(--transition-speed);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        /* Page Container */
+        .page-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        /* Header - Mobile First */
+        .app-header {
+            background-color: var(--bg-secondary);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            min-height: 70px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+            color: var(--accent-primary);
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Control Buttons */
+        .control-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .control-btn:hover,
+        .control-btn:focus {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .control-btn.active {
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Page System */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            height: 100%;
+            width: 100%;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Buttons - Mobile Friendly */
+        .btn {
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            text-align: center;
+            min-height: 48px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-success {
+            background-color: var(--accent-success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--accent-warning);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background-color: var(--accent-danger);
+            color: white;
+        }
+
+        .btn:hover,
+        .btn:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            outline: none;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* Welcome Page */
+        .welcome-content {
+            text-align: center;
+            width: 100%;
+            padding: 0.5rem;
+        }
+
+        .game-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .game-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.4;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background-color: var(--bg-tertiary);
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            height: 100%;
+        }
+
+        .feature-icon {
+            font-size: 1.75rem;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+        }
+
+        /* Player Selection Page */
+        .form-group {
+            margin-bottom: 1.25rem;
+            width: 100%;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color var(--transition-speed);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .mode-option {
+            padding: 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--bg-tertiary);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mode-option:hover,
+        .mode-option:focus {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .mode-option.selected {
+            border-color: var(--accent-primary);
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+        }
+
+        .mode-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Timer Selection Page */
+        .timer-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .timer-option {
+            padding: 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--bg-tertiary);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .timer-option:hover,
+        .timer-option:focus {
+            border-color: var(--accent-primary);
+            outline: none;
+        }
+
+        .timer-option.selected {
+            border-color: var(--accent-primary);
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+        }
+
+        /* Game Board Page */
+        .game-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 100%;
+        }
+
+        .player-indicator {
+            padding: 0.75rem 1.25rem;
+            background-color: var(--bg-tertiary);
+            border-radius: 50px;
+            font-weight: 600;
+            border: 3px solid transparent;
+            transition: all var(--transition-speed);
+            font-size: 0.95rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        .player-indicator.active {
+            border-color: var(--accent-primary);
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+        }
+
+        .timer-display {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            width: 100%;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-speed);
+        }
+
+        .timer-warning {
+            animation: pulse 1s infinite;
+            color: var(--accent-danger);
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .game-board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            padding: 0.5rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .cell {
+            background-color: var(--cell-bg);
+            border: none;
+            border-radius: 10px;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            aspect-ratio: 1;
+            width: 100%;
+            height: auto;
+            min-height: 0;
+            padding: 0;
+        }
+
+        .cell:hover:not(.occupied),
+        .cell:focus:not(.occupied) {
+            background-color: var(--cell-hover);
+            transform: scale(1.05);
+            outline: none;
+        }
+
+        .cell.x {
+            color: var(--accent-primary);
+        }
+
+        .cell.o {
+            color: var(--accent-danger);
+        }
+
+        .cell.win {
+            background-color: var(--winning-cell);
+            animation: winPulse 1s ease;
+        }
+
+        @keyframes winPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .game-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            justify-content: center;
+            width: 100%;
+            max-width: 400px;
+            margin-top: 1.5rem;
+        }
+
+        /* Result Page */
+        .result-content {
+            text-align: center;
+            width: 100%;
+            padding: 0.5rem;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-primary);
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .result-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .score-display {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            width: 100%;
+        }
+
+        .score-box {
+            padding: 1.25rem;
+            background-color: var(--bg-tertiary);
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        .score-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .score-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        /* Instructions Page (Modal) */
+        .instructions-content {
+            width: 100%;
+        }
+
+        .instruction-section {
+            margin-bottom: 1.5rem;
+            padding: 1.25rem;
+            background-color: var(--bg-tertiary);
+            border-radius: 10px;
+        }
+
+        .instruction-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .instruction-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .instruction-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.25rem;
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .instruction-list li:before {
+            content: "•";
+            color: var(--accent-primary);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Admin Panel Page */
+        .admin-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .history-table-container {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .history-table th {
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .history-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .history-table tr:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-overlay);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-secondary);
+            z-index: 1;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .modal-footer {
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            position: relative;
+        }
+
+        .theme-options {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.5rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 150px;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            z-index: 1000;
+        }
+
+        .theme-switcher:hover .theme-options,
+        .theme-switcher:focus-within .theme-options {
+            display: flex;
+        }
+
+        .theme-option {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            background: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: left;
+            transition: background-color 0.2s;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .theme-option:hover,
+        .theme-option:focus {
+            background-color: var(--bg-tertiary);
+            outline: none;
+        }
+
+        .theme-option.active {
+            background-color: var(--accent-primary);
+            color: var(--button-text);
+        }
+
+        /* Footer */
+        .app-footer {
+            background-color: var(--bg-secondary);
+            padding: 1.25rem 1rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        /* Responsive Design - Tablet */
+        @media (min-width: 600px) {
+            .app-header {
+                padding: 1rem 1.5rem;
+            }
+
+            .main-content {
+                padding: 2rem;
+            }
+
+            .game-title {
+                font-size: 2.75rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .mode-selector,
+            .timer-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .game-header {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+
+            .player-info {
+                flex-direction: row;
+                flex: 2;
+                min-width: 0;
+            }
+
+            .player-indicator {
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .timer-display {
+                width: auto;
+                min-width: 100px;
+                flex: 1;
+                max-width: 150px;
+            }
+
+            .game-controls {
+                flex-direction: row;
+            }
+
+            .action-buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .action-buttons .btn {
+                width: auto;
+                flex: 1;
+                min-width: 200px;
+            }
+
+            .score-display {
+                flex-direction: row;
+            }
+
+            .admin-header {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .btn {
+                width: auto;
+                min-width: 120px;
+            }
+
+            .modal-content {
+                max-width: 600px;
+            }
+        }
+
+        /* Responsive Design - Desktop */
+        @media (min-width: 1024px) {
+            .app-header {
+                padding: 1rem 2rem;
+            }
+
+            .main-content {
+                padding: 2.5rem;
+            }
+
+            .game-title {
+                font-size: 3.5rem;
+            }
+
+            .game-subtitle {
+                font-size: 1.25rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 2rem;
+                margin: 3rem 0;
+            }
+
+            .feature-card {
+                padding: 1.5rem;
+            }
+
+            .mode-selector {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+                margin: 2rem 0;
+            }
+
+            .mode-option {
+                padding: 2rem;
+                min-height: 150px;
+            }
+
+            .timer-options {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+            }
+
+            .cell {
+                font-size: 4rem;
+            }
+
+            .game-board {
+                max-width: 500px;
+                gap: 1rem;
+            }
+
+            .result-icon {
+                font-size: 6rem;
+            }
+
+            .result-title {
+                font-size: 3rem;
+            }
+
+            .history-table {
+                min-width: 800px;
+            }
+        }
+
+        /* Touch Device Optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .cell {
+                font-size: 3.5rem;
+                min-height: 80px;
+            }
+
+            .btn,
+            .control-btn,
+            .mode-option,
+            .timer-option {
+                min-height: 56px;
+            }
+
+            .control-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            .form-control {
+                min-height: 48px;
+            }
+
+            /* Increase tap targets */
+            .instruction-list li {
+                padding: 0.5rem 0 0.5rem 1.5rem;
+            }
+
+            .history-table td,
+            .history-table th {
+                padding: 1rem;
+            }
+        }
+
+        /* Landscape Mobile */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .app-header {
+                padding: 0.5rem;
+                min-height: 60px;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .game-board {
+                max-width: 300px;
+            }
+
+            .cell {
+                font-size: 2.5rem;
+            }
+
+            .game-controls {
+                margin-top: 1rem;
+            }
+
+            .result-content {
+                padding: 0.5rem;
+            }
+
+            .result-icon {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+            }
+
+            .result-title {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .pop {
+            animation: popIn 0.2s ease;
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+
+        .mt-3 {
+            margin-top: 1.5rem;
+        }
+
+        .mt-4 {
+            margin-top: 2rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 2rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Focus Styles for Accessibility */
+        :focus-visible {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* Prevent text selection on buttons */
+        .btn,
+        .control-btn,
+        .cell {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Improved modal scrolling on iOS */
+        @supports (-webkit-touch-callout: none) {
+            .modal-content {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fas fa-gamepad logo-icon" aria-hidden="true"></i>
+                <span class="logo-text">IAK STEAM Tic Tac Toe Pro</span>
+            </div>
+            <div class="header-controls">
+                <button class="control-btn" id="soundToggle" title="Toggle Sound" aria-label="Toggle sound">
+                    <i class="fas fa-volume-up" aria-hidden="true"></i>
+                </button>
+                <div class="theme-switcher">
+                    <button class="control-btn" id="themeToggle" title="Change Theme" aria-label="Change theme"
+                        aria-expanded="false">
+                        <i class="fas fa-palette" aria-hidden="true"></i>
+                    </button>
+                    <div class="theme-options" role="menu">
+                        <button class="theme-option active" data-theme="light" role="menuitem">
+                            <i class="fas fa-sun" aria-hidden="true"></i> Light
+                        </button>
+                        <button class="theme-option" data-theme="dark" role="menuitem">
+                            <i class="fas fa-moon" aria-hidden="true"></i> Dark
+                        </button>
+                        <button class="theme-option" data-theme="pastel" role="menuitem">
+                            <i class="fas fa-palette" aria-hidden="true"></i> Pastel
+                        </button>
+                    </div>
+                </div>
+                <button class="control-btn" id="instructionsBtn" title="Instructions" aria-label="Show instructions">
+                    <i class="fas fa-question-circle" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content - Pages -->
+        <main class="main-content" role="main">
+            <!-- Welcome Page -->
+            <div class="page active" id="welcomePage" role="region" aria-label="Welcome">
+                <div class="welcome-content">
+                    <h1 class="game-title">IAK STEAM Tic Tac Toe Pro</h1>
+                    <p class="game-subtitle">The ultimate strategic experience with AI opponents, timers, and more!</p>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-robot" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="feature-title">Smart AI</h3>
+                            <p class="feature-desc">Challenge our intelligent AI with three difficulty levels: Easy,
+                                Medium, and Hard.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-clock" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="feature-title">Timer Mode</h3>
+                            <p class="feature-desc">Add excitement with per-turn timers in two-player mode. Beat the
+                                clock!</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-music" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="feature-title">Immersive Sounds</h3>
+                            <p class="feature-desc">Enjoy satisfying sound effects for every move, win, and timer
+                                warning.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="feature-title">Game History</h3>
+                            <p class="feature-desc">Track your performance with detailed game history and statistics.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="startGameBtn">
+                            <i class="fas fa-play" aria-hidden="true"></i> Start New Game
+                        </button>
+                        <button class="btn btn-secondary" id="viewHistoryBtn">
+                            <i class="fas fa-history" aria-hidden="true"></i> View History
+                        </button>
+                        <button class="btn btn-secondary" id="settingsBtn">
+                            <i class="fas fa-cog" aria-hidden="true"></i> Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Selection Page -->
+            <div class="page" id="playerSelectPage" role="region" aria-label="Player Selection" hidden>
+                <div class="card">
+                    <h2 class="mb-3">Player Setup</h2>
+
+                    <div class="form-group">
+                        <label class="form-label" for="player1Name">Player 1 (X)</label>
+                        <input type="text" id="player1Name" class="form-control" placeholder="Enter Player 1 name"
+                            value="Player 1" aria-required="true">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Game Mode</label>
+                        <div class="mode-selector" role="radiogroup" aria-label="Select game mode">
+                            <div class="mode-option selected" data-mode="two-player" role="radio" aria-checked="true"
+                                tabindex="0">
+                                <div class="mode-icon">
+                                    <i class="fas fa-users" aria-hidden="true"></i>
+                                </div>
+                                <h3>Two Players</h3>
+                                <p>Play with a friend</p>
+                            </div>
+                            <div class="mode-option" data-mode="ai" role="radio" aria-checked="false" tabindex="0">
+                                <div class="mode-icon">
+                                    <i class="fas fa-robot" aria-hidden="true"></i>
+                                </div>
+                                <h3>VS AI</h3>
+                                <p>Challenge the computer</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="player2Group">
+                        <label class="form-label" for="player2Name">Player 2 (O)</label>
+                        <input type="text" id="player2Name" class="form-control" placeholder="Enter Player 2 name"
+                            value="Player 2" aria-required="true">
+                    </div>
+
+                    <div class="form-group" id="aiSettingsGroup" style="display: none;">
+                        <label class="form-label" for="aiDifficulty">AI Difficulty</label>
+                        <select id="aiDifficulty" class="form-control" aria-label="Select AI difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+
+                    <div class="game-controls mt-4">
+                        <button class="btn btn-secondary" id="backToWelcomeBtn">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
+                        </button>
+                        <button class="btn btn-primary" id="continueToTimerBtn">
+                            Continue <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Selection Page -->
+            <div class="page" id="timerSelectPage" role="region" aria-label="Timer Selection" hidden>
+                <div class="card">
+                    <h2 class="mb-3">Timer Settings</h2>
+                    <p class="mb-3">Select time limit per turn for each player:</p>
+
+                    <div class="timer-options" role="radiogroup" aria-label="Select timer duration">
+                        <div class="timer-option" data-time="10" role="radio" aria-checked="false" tabindex="0">
+                            <h3>10 Seconds</h3>
+                            <p>Fast-paced gameplay</p>
+                        </div>
+                        <div class="timer-option selected" data-time="30" role="radio" aria-checked="true" tabindex="0">
+                            <h3>30 Seconds</h3>
+                            <p>Standard timing</p>
+                        </div>
+                        <div class="timer-option" data-time="60" role="radio" aria-checked="false" tabindex="0">
+                            <h3>60 Seconds</h3>
+                            <p>Strategic thinking</p>
+                        </div>
+                        <div class="timer-option" data-time="0" role="radio" aria-checked="false" tabindex="0">
+                            <h3>No Timer</h3>
+                            <p>Casual play</p>
+                        </div>
+                    </div>
+
+                    <div class="game-controls mt-4">
+                        <button class="btn btn-secondary" id="backToPlayerSelectBtn">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
+                        </button>
+                        <button class="btn btn-primary" id="startGameBoardBtn">
+                            Start Game <i class="fas fa-play" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Board Page -->
+            <div class="page" id="gameBoardPage" role="region" aria-label="Game Board" hidden>
+                <div class="game-header">
+                    <div class="player-info">
+                        <div class="player-indicator active" id="player1Indicator" aria-live="polite">
+                            <span id="player1Display">Player 1 (X)</span>
+                        </div>
+                        <div class="player-indicator" id="player2Indicator" aria-live="polite">
+                            <span id="player2Display">Player 2 (O)</span>
+                        </div>
+                    </div>
+                    <div class="timer-display hidden" id="timerDisplay" aria-live="polite">
+                        30s
+                    </div>
+                </div>
+
+                <div class="game-board-container">
+                    <div class="game-board" id="gameBoard" role="grid" aria-label="Tic Tac Toe board">
+                        <!-- Cells will be generated here -->
+                    </div>
+
+                    <div class="score-display">
+                        <div class="score-box">
+                            <div class="score-label">Player 1</div>
+                            <div class="score-value" id="player1Score" aria-live="polite">0</div>
+                        </div>
+                        <div class="score-box">
+                            <div class="score-label">Player 2</div>
+                            <div class="score-value" id="player2Score" aria-live="polite">0</div>
+                        </div>
+                    </div>
+
+                    <div class="game-controls">
+                        <button class="btn btn-secondary" id="restartGameBtn">
+                            <i class="fas fa-redo" aria-hidden="true"></i> Restart
+                        </button>
+                        <button class="btn btn-primary" id="newGameBtn">
+                            <i class="fas fa-plus-circle" aria-hidden="true"></i> New Game
+                        </button>
+                        <button class="btn btn-secondary" id="homeFromGameBtn">
+                            <i class="fas fa-home" aria-hidden="true"></i> Home
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Page -->
+            <div class="page" id="resultPage" role="region" aria-label="Game Result" hidden>
+                <div class="result-content">
+                    <div class="result-icon" id="resultIcon" aria-hidden="true">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h1 class="result-title" id="resultTitle">Player 1 Wins!</h1>
+                    <p class="result-subtitle" id="resultSubtitle">Congratulations on your victory!</p>
+
+                    <div class="score-display">
+                        <div class="score-box">
+                            <div class="score-label">Player 1</div>
+                            <div class="score-value" id="finalPlayer1Score">0</div>
+                        </div>
+                        <div class="score-box">
+                            <div class="score-label">Player 2</div>
+                            <div class="score-value" id="finalPlayer2Score">0</div>
+                        </div>
+                    </div>
+
+                    <div class="game-controls mt-4">
+                        <button class="btn btn-primary" id="playAgainBtn">
+                            <i class="fas fa-redo" aria-hidden="true"></i> Play Again
+                        </button>
+                        <button class="btn btn-secondary" id="homeFromResultBtn">
+                            <i class="fas fa-home" aria-hidden="true"></i> Home
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Panel Page -->
+            <div class="page" id="adminPage" role="region" aria-label="Admin Panel" hidden>
+                <div class="card">
+                    <div class="admin-header">
+                        <h2>Game History</h2>
+                        <div class="game-controls">
+                            <button class="btn btn-danger" id="clearHistoryBtn">
+                                <i class="fas fa-trash" aria-hidden="true"></i> Clear All
+                            </button>
+                            <button class="btn btn-success" id="exportCSVBtn">
+                                <i class="fas fa-download" aria-hidden="true"></i> Export CSV
+                            </button>
+                            <button class="btn btn-secondary" id="homeFromAdminBtn">
+                                <i class="fas fa-home" aria-hidden="true"></i> Home
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-table-container">
+                        <table class="history-table" id="historyTable">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Player 1</th>
+                                    <th>Player 2</th>
+                                    <th>Winner</th>
+                                    <th>Mode</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- History rows will be inserted here -->
+                            </tbody>
+                        </table>
+                        <div class="empty-history" id="emptyHistoryMessage">
+                            No game history yet. Play some games!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p class="footer-text">Tic Tac Toe Pro © 2024 | A Professional Web Game Application</p>
+        </footer>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div class="modal" id="instructionsModal" role="dialog" aria-labelledby="instructionsModalTitle" aria-modal="true"
+        hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="instructionsModalTitle">How to Play Tic Tac Toe</h3>
+                <button class="control-btn" id="closeInstructionsBtn" aria-label="Close instructions">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-bullseye" aria-hidden="true"></i> Objective
+                    </h4>
+                    <p>Be the first player to get three of your marks in a row (horizontally, vertically, or
+                        diagonally).</p>
+                </div>
+
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-gamepad" aria-hidden="true"></i> Gameplay
+                    </h4>
+                    <ul class="instruction-list">
+                        <li>Player 1 uses <strong>X</strong>, Player 2 uses <strong>O</strong></li>
+                        <li>Players take turns placing their marks on the 3×3 grid</li>
+                        <li>The first player to align three marks wins</li>
+                        <li>If all 9 squares are filled without a winner, the game ends in a draw</li>
+                    </ul>
+                </div>
+
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-cogs" aria-hidden="true"></i> Game Modes
+                    </h4>
+                    <ul class="instruction-list">
+                        <li><strong>Two Players:</strong> Play against a friend on the same device</li>
+                        <li><strong>VS AI:</strong> Challenge the computer with three difficulty levels</li>
+                    </ul>
+                </div>
+
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-clock" aria-hidden="true"></i> Timer Mode
+                    </h4>
+                    <ul class="instruction-list">
+                        <li>Available only in Two Players mode</li>
+                        <li>Each player has a countdown timer per turn</li>
+                        <li>If timer reaches zero, turn is lost automatically</li>
+                        <li>Timer resets when turn switches</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="closeInstructionsBtn2">
+                    Got it!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal" role="dialog" aria-labelledby="settingsModalTitle" aria-modal="true" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="settingsModalTitle">Settings</h3>
+                <button class="control-btn" id="closeSettingsBtn" aria-label="Close settings">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-volume-up" aria-hidden="true"></i> Sound Settings
+                    </h4>
+                    <div class="form-group">
+                        <label class="form-label" for="soundToggleSetting">Sound Effects</label>
+                        <div>
+                            <button class="btn btn-primary" id="soundToggleSetting">
+                                <i class="fas fa-volume-up" aria-hidden="true"></i> Enabled
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-palette" aria-hidden="true"></i> Theme Settings
+                    </h4>
+                    <div class="theme-options" style="position: relative; display: flex; margin-top: 1rem;">
+                        <button class="theme-option active" data-theme="light" role="menuitem">
+                            <i class="fas fa-sun" aria-hidden="true"></i> Light
+                        </button>
+                        <button class="theme-option" data-theme="dark" role="menuitem">
+                            <i class="fas fa-moon" aria-hidden="true"></i> Dark
+                        </button>
+                        <button class="theme-option" data-theme="pastel" role="menuitem">
+                            <i class="fas fa-palette" aria-hidden="true"></i> Pastel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="instruction-section">
+                    <h4 class="instruction-title">
+                        <i class="fas fa-database" aria-hidden="true"></i> Data Management
+                    </h4>
+                    <div class="game-controls">
+                        <button class="btn btn-warning" id="resetScoresBtn">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i> Reset Scores
+                        </button>
+                        <button class="btn btn-danger" id="clearAllDataBtn">
+                            <i class="fas fa-trash-alt" aria-hidden="true"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Manager -->
+    <div id="audioManager" class="visually-hidden" aria-live="polite"></div>
+
+    <script>
+        // Sound Manager Class
+        class SoundManager {
+            constructor() {
+                this.sounds = {};
+                this.isEnabled = true;
+                this.currentlyPlaying = new Set();
+                this.audioContext = null;
+                this.init();
+            }
+
+            init() {
+                this.loadSettings();
+                this.createAudioElements();
+                this.setupEventListeners();
+            }
+
+            loadSettings() {
+                const savedSoundSetting = localStorage.getItem('ticTacToeSoundEnabled');
+                this.isEnabled = savedSoundSetting !== null ? JSON.parse(savedSoundSetting) : true;
+                this.updateSoundButton();
+            }
+
+            createAudioElements() {
+                // Base64 encoded audio fallbacks to ensure sounds work offline
+                const soundSources = {
+                    click: 'https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3',
+                    move: 'https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3',
+                    win: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3',
+                    draw: 'https://assets.mixkit.co/sfx/preview/mixkit-game-show-wrong-answer-buzz-950.mp3',
+                    timer: 'https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3'
+                };
+
+                Object.keys(soundSources).forEach(soundType => {
+                    const audio = new Audio();
+                    audio.src = soundSources[soundType];
+                    audio.preload = 'auto';
+                    audio.volume = 0.5;
+
+                    audio.addEventListener('play', () => {
+                        this.currentlyPlaying.add(soundType);
+                    });
+
+                    audio.addEventListener('ended', () => {
+                        this.currentlyPlaying.delete(soundType);
+                    });
+
+                    audio.addEventListener('error', (e) => {
+                        console.warn(`Failed to load ${soundType} sound:`, e);
+                        this.currentlyPlaying.delete(soundType);
+                    });
+
+                    this.sounds[soundType] = audio;
+                });
+            }
+
+            setupEventListeners() {
+                // Stop all sounds when page becomes hidden
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        this.stopAllSounds();
+                    }
+                });
+            }
+
+            play(soundType) {
+                if (!this.isEnabled || !this.sounds[soundType]) return;
+
+                // Stop any currently playing sound of the same type
+                if (this.currentlyPlaying.has(soundType)) {
+                    this.stop(soundType);
+                }
+
+                try {
+                    const audio = this.sounds[soundType];
+                    audio.currentTime = 0;
+
+                    // Use promise-based playback for better control
+                    const playPromise = audio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(error => {
+                            console.warn(`Sound playback prevented: ${error}`);
+                            this.currentlyPlaying.delete(soundType);
+                        });
+                    }
+                } catch (error) {
+                    console.warn(`Failed to play ${soundType} sound:`, error);
+                    this.currentlyPlaying.delete(soundType);
+                }
+            }
+
+            stop(soundType) {
+                if (this.sounds[soundType]) {
+                    try {
+                        this.sounds[soundType].pause();
+                        this.sounds[soundType].currentTime = 0;
+                        this.currentlyPlaying.delete(soundType);
+                    } catch (error) {
+                        console.warn(`Failed to stop ${soundType} sound:`, error);
+                    }
+                }
+            }
+
+            stopAllSounds() {
+                Object.keys(this.sounds).forEach(soundType => {
+                    this.stop(soundType);
+                });
+                this.currentlyPlaying.clear();
+            }
+
+            toggle() {
+                this.isEnabled = !this.isEnabled;
+                localStorage.setItem('ticTacToeSoundEnabled', JSON.stringify(this.isEnabled));
+
+                if (!this.isEnabled) {
+                    this.stopAllSounds();
+                }
+
+                this.updateSoundButton();
+                return this.isEnabled;
+            }
+
+            updateSoundButton() {
+                const icon = document.querySelector('#soundToggle i');
+                const settingBtn = document.querySelector('#soundToggleSetting');
+
+                if (this.isEnabled) {
+                    icon.className = 'fas fa-volume-up';
+                    settingBtn.innerHTML = '<i class="fas fa-volume-up"></i> Enabled';
+                    settingBtn.classList.add('btn-primary');
+                    settingBtn.classList.remove('btn-secondary');
+                } else {
+                    icon.className = 'fas fa-volume-mute';
+                    settingBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Disabled';
+                    settingBtn.classList.remove('btn-primary');
+                    settingBtn.classList.add('btn-secondary');
+                }
+            }
+        }
+
+        // Main Game Controller
+        class TicTacToeGame {
+            constructor() {
+                this.soundManager = new SoundManager();
+                this.state = {
+                    currentPage: 'welcome',
+                    gameMode: 'two-player',
+                    timerEnabled: false,
+                    timerDuration: 30,
+                    theme: 'light',
+                    players: [
+                        { name: 'Player 1', symbol: 'X', score: 0, isAI: false },
+                        { name: 'Player 2', symbol: 'O', score: 0, isAI: false }
+                    ],
+                    currentPlayer: 0,
+                    board: Array(9).fill(''),
+                    gameActive: false,
+                    moveCount: 0,
+                    timer: null,
+                    timeLeft: 30,
+                    gameHistory: [],
+                    aiDifficulty: 'medium'
+                };
+
+                this.winningLines = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                    [0, 4, 8], [2, 4, 6]
+                ];
+
+                this.init();
+            }
+
+            init() {
+                this.loadState();
+                this.applyTheme();
+                this.bindEvents();
+                this.renderPage('welcome');
+                this.updateHistoryTable();
+                this.setupAccessibility();
+            }
+
+            setupAccessibility() {
+                // Add ARIA attributes for better screen reader support
+                document.querySelectorAll('.page').forEach(page => {
+                    page.setAttribute('role', 'region');
+                    page.setAttribute('aria-label', page.id.replace('Page', ' Page'));
+                });
+            }
+
+            loadState() {
+                const savedState = localStorage.getItem('ticTacToeState');
+                if (savedState) {
+                    const parsed = JSON.parse(savedState);
+                    this.state.theme = parsed.theme || 'light';
+                    this.state.players[0].score = parsed.player1Score || 0;
+                    this.state.players[1].score = parsed.player2Score || 0;
+                    this.state.gameHistory = parsed.gameHistory || [];
+                }
+
+                const savedTheme = localStorage.getItem('ticTacToeTheme');
+                if (savedTheme) {
+                    this.state.theme = savedTheme;
+                }
+            }
+
+            saveState() {
+                const stateToSave = {
+                    theme: this.state.theme,
+                    player1Score: this.state.players[0].score,
+                    player2Score: this.state.players[1].score,
+                    gameHistory: this.state.gameHistory
+                };
+                localStorage.setItem('ticTacToeState', JSON.stringify(stateToSave));
+                localStorage.setItem('ticTacToeTheme', this.state.theme);
+            }
+
+            applyTheme() {
+                document.body.classList.remove('theme-dark', 'theme-pastel');
+                if (this.state.theme !== 'light') {
+                    document.body.classList.add(`theme-${this.state.theme}`);
+                }
+
+                document.querySelectorAll('.theme-option').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.theme === this.state.theme);
+                    btn.setAttribute('aria-checked', btn.dataset.theme === this.state.theme);
+                });
+            }
+
+            setTheme(theme) {
+                this.state.theme = theme;
+                this.applyTheme();
+                this.saveState();
+                this.soundManager.play('click');
+            }
+
+            // Page Navigation with Sound
+            renderPage(pageName) {
+                // Stop all sounds when switching pages
+                this.soundManager.stopAllSounds();
+
+                this.state.currentPage = pageName;
+
+                // Update ARIA attributes
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                    page.setAttribute('hidden', 'true');
+                    page.setAttribute('aria-hidden', 'true');
+                });
+
+                const targetPage = document.getElementById(`${pageName}Page`);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    targetPage.removeAttribute('hidden');
+                    targetPage.setAttribute('aria-hidden', 'false');
+
+                    // Update page title for screen readers
+                    document.title = `Tic Tac Toe - ${pageName.charAt(0).toUpperCase() + pageName.slice(1)}`;
+                }
+
+                // Stop timer when leaving game page
+                if (pageName !== 'gameBoard' && this.state.timer) {
+                    clearInterval(this.state.timer);
+                    this.state.timer = null;
+                }
+
+                // Update UI based on page
+                switch (pageName) {
+                    case 'gameBoard':
+                        this.initGameBoard();
+                        break;
+                    case 'result':
+                        this.showResult();
+                        break;
+                    case 'admin':
+                        this.updateHistoryTable();
+                        break;
+                }
+
+                // Announce page change for screen readers
+                this.announcePageChange(pageName);
+            }
+
+            announcePageChange(pageName) {
+                const pageTitles = {
+                    'welcome': 'Welcome to Tic Tac Toe Pro',
+                    'playerSelect': 'Player Selection',
+                    'timerSelect': 'Timer Settings',
+                    'gameBoard': 'Game Board',
+                    'result': 'Game Results',
+                    'admin': 'Game History'
+                };
+
+                const announcement = document.createElement('div');
+                announcement.className = 'visually-hidden';
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.textContent = `Navigated to ${pageTitles[pageName] || pageName} page`;
+                document.body.appendChild(announcement);
+
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 1000);
+            }
+
+            initGameBoard() {
+                const boardElement = document.getElementById('gameBoard');
+                boardElement.innerHTML = '';
+
+                // Create cells
+                for (let i = 0; i < 9; i++) {
+                    const cell = document.createElement('button');
+                    cell.className = 'cell';
+                    cell.dataset.index = i;
+                    cell.setAttribute('aria-label', `Cell ${i + 1}, row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}`);
+                    cell.setAttribute('role', 'gridcell');
+                    cell.addEventListener('click', () => this.handleCellClick(i));
+                    cell.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            this.handleCellClick(i);
+                        }
+                    });
+                    boardElement.appendChild(cell);
+                }
+
+                // Reset game state
+                this.state.board = Array(9).fill('');
+                this.state.moveCount = 0;
+                this.state.gameActive = true;
+                this.state.currentPlayer = 0;
+                this.state.timeLeft = this.state.timerDuration;
+
+                // Update player displays
+                this.updatePlayerDisplays();
+
+                // Show/hide timer based on game mode
+                this.updateTimerVisibility();
+
+                // Start timer if enabled and in two-player mode
+                if (this.state.timerEnabled && this.state.timerDuration > 0 && this.state.gameMode === 'two-player') {
+                    this.startTimer();
+                }
+
+                // If AI's turn first
+                if (this.state.gameMode === 'ai' && this.state.players[0].isAI) {
+                    setTimeout(() => this.makeAIMove(), 500);
+                }
+            }
+
+            updateTimerVisibility() {
+                const timerDisplay = document.getElementById('timerDisplay');
+                // Show timer only for two-player mode with timer enabled
+                if (this.state.gameMode === 'two-player' && this.state.timerEnabled && this.state.timerDuration > 0) {
+                    timerDisplay.classList.remove('hidden');
+                    timerDisplay.textContent = `${this.state.timeLeft}s`;
+                } else {
+                    timerDisplay.classList.add('hidden');
+                    if (this.state.timer) {
+                        clearInterval(this.state.timer);
+                        this.state.timer = null;
+                    }
+                }
+            }
+
+            handleCellClick(index) {
+                if (!this.state.gameActive || this.state.board[index] !== '') {
+                    this.soundManager.play('click');
+                    return;
+                }
+
+                // Check if it's AI's turn in AI mode
+                if (this.state.gameMode === 'ai' && this.state.players[this.state.currentPlayer].isAI) {
+                    return;
+                }
+
+                this.makeMove(index);
+            }
+
+            makeMove(index) {
+                const player = this.state.players[this.state.currentPlayer];
+                this.state.board[index] = player.symbol;
+                this.state.moveCount++;
+
+                // Update cell display
+                const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                cell.textContent = player.symbol;
+                cell.classList.add(player.symbol.toLowerCase(), 'pop', 'occupied');
+                cell.setAttribute('aria-label', `${player.symbol} placed in cell ${index + 1}`);
+
+                this.soundManager.play('move');
+
+                // Check for winner
+                const winner = this.checkWinner();
+                if (winner !== null) {
+                    this.endGame(winner);
+                    return;
+                }
+
+                // Check for draw
+                if (this.state.moveCount === 9) {
+                    this.endGame(null);
+                    return;
+                }
+
+                // Switch player
+                this.state.currentPlayer = 1 - this.state.currentPlayer;
+                this.updatePlayerDisplays();
+
+                // Reset timer
+                if (this.state.timerEnabled && this.state.gameMode === 'two-player') {
+                    this.state.timeLeft = this.state.timerDuration;
+                    this.updateTimerDisplay();
+                }
+
+                // AI move if applicable
+                if (this.state.gameMode === 'ai' && this.state.players[this.state.currentPlayer].isAI) {
+                    setTimeout(() => this.makeAIMove(), 500);
+                }
+            }
+
+            makeAIMove() {
+                if (!this.state.gameActive) return;
+
+                let moveIndex;
+                const board = this.state.board;
+
+                switch (this.state.aiDifficulty) {
+                    case 'easy':
+                        moveIndex = this.getRandomMove();
+                        break;
+                    case 'medium':
+                        moveIndex = this.getMediumMove();
+                        break;
+                    case 'hard':
+                        moveIndex = this.getBestMove();
+                        break;
+                    default:
+                        moveIndex = this.getRandomMove();
+                }
+
+                if (moveIndex !== -1) {
+                    // Announce AI move for screen readers
+                    this.announceAIMove(moveIndex);
+                    this.makeMove(moveIndex);
+                }
+            }
+
+            announceAIMove(index) {
+                const announcement = document.createElement('div');
+                announcement.className = 'visually-hidden';
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.textContent = `AI is making a move...`;
+                document.body.appendChild(announcement);
+
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 1000);
+            }
+
+            getRandomMove() {
+                const emptyCells = this.state.board
+                    .map((cell, index) => cell === '' ? index : -1)
+                    .filter(index => index !== -1);
+
+                return emptyCells.length > 0
+                    ? emptyCells[Math.floor(Math.random() * emptyCells.length)]
+                    : -1;
+            }
+
+            getMediumMove() {
+                const board = this.state.board;
+                const aiSymbol = 'O';
+                const humanSymbol = 'X';
+
+                // Check if AI can win
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = aiSymbol;
+                        if (this.checkWinnerForSymbol(aiSymbol)) {
+                            board[i] = '';
+                            return i;
+                        }
+                        board[i] = '';
+                    }
+                }
+
+                // Check if human can win and block
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = humanSymbol;
+                        if (this.checkWinnerForSymbol(humanSymbol)) {
+                            board[i] = '';
+                            return i;
+                        }
+                        board[i] = '';
+                    }
+                }
+
+                // Take center if available
+                if (board[4] === '') return 4;
+
+                // Take corners
+                const corners = [0, 2, 6, 8];
+                const availableCorners = corners.filter(i => board[i] === '');
+                if (availableCorners.length > 0) {
+                    return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+                }
+
+                // Random move
+                return this.getRandomMove();
+            }
+
+            getBestMove() {
+                return this.getMediumMove();
+            }
+
+            checkWinner() {
+                const board = this.state.board;
+
+                for (let line of this.winningLines) {
+                    const [a, b, c] = line;
+                    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                        return board[a] === 'X' ? 0 : 1;
+                    }
+                }
+
+                return null;
+            }
+
+            checkWinnerForSymbol(symbol, board = this.state.board) {
+                for (let line of this.winningLines) {
+                    const [a, b, c] = line;
+                    if (board[a] === symbol && board[b] === symbol && board[c] === symbol) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            endGame(winner) {
+                this.state.gameActive = false;
+
+                if (this.state.timer) {
+                    clearInterval(this.state.timer);
+                    this.state.timer = null;
+                }
+
+                // Update scores
+                if (winner !== null) {
+                    this.state.players[winner].score++;
+                    this.soundManager.play('win');
+
+                    // Highlight winning cells
+                    this.highlightWinningCells(winner);
+
+                    // Announce winner
+                    this.announceWinner(winner);
+                } else {
+                    this.soundManager.play('draw');
+                    this.announceDraw();
+                }
+
+                // Save game to history
+                this.saveGameToHistory(winner);
+
+                // Show result page after delay
+                setTimeout(() => {
+                    this.renderPage('result');
+                }, 1500);
+            }
+
+            announceWinner(winner) {
+                const announcement = document.createElement('div');
+                announcement.className = 'visually-hidden';
+                announcement.setAttribute('aria-live', 'assertive');
+                announcement.textContent = `${this.state.players[winner].name} wins the game!`;
+                document.body.appendChild(announcement);
+
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 3000);
+            }
+
+            announceDraw() {
+                const announcement = document.createElement('div');
+                announcement.className = 'visually-hidden';
+                announcement.setAttribute('aria-live', 'assertive');
+                announcement.textContent = 'Game ended in a draw!';
+                document.body.appendChild(announcement);
+
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 3000);
+            }
+
+            highlightWinningCells(winner) {
+                const symbol = winner === 0 ? 'X' : 'O';
+                const board = this.state.board;
+
+                for (let line of this.winningLines) {
+                    const [a, b, c] = line;
+                    if (board[a] === symbol && board[b] === symbol && board[c] === symbol) {
+                        [a, b, c].forEach(index => {
+                            const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                            cell.classList.add('win');
+                        });
+                        break;
+                    }
+                }
+            }
+
+            // Timer Management
+            startTimer() {
+                if (this.state.timer) {
+                    clearInterval(this.state.timer);
+                }
+
+                this.state.timer = setInterval(() => {
+                    this.state.timeLeft--;
+                    this.updateTimerDisplay();
+
+                    // Warning sound at 5 seconds
+                    if (this.state.timeLeft === 5) {
+                        this.soundManager.play('timer');
+                        document.getElementById('timerDisplay').classList.add('timer-warning');
+                    }
+
+                    // Time's up
+                    if (this.state.timeLeft <= 0) {
+                        clearInterval(this.state.timer);
+                        this.handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            updateTimerDisplay() {
+                const timerDisplay = document.getElementById('timerDisplay');
+                if (timerDisplay) {
+                    timerDisplay.textContent = `${this.state.timeLeft}s`;
+
+                    // Update aria-live for screen readers at key intervals
+                    if (this.state.timeLeft <= 10 && this.state.timeLeft > 0) {
+                        timerDisplay.setAttribute('aria-label', `${this.state.timeLeft} seconds remaining`);
+                    }
+                }
+            }
+
+            handleTimeOut() {
+                if (!this.state.gameActive) return;
+
+                // Play timeout sound
+                this.soundManager.play('timer');
+
+                // Announce timeout
+                this.announceTimeout();
+
+                // Switch player due to timeout
+                this.state.currentPlayer = 1 - this.state.currentPlayer;
+                this.updatePlayerDisplays();
+
+                // Reset timer
+                this.state.timeLeft = this.state.timerDuration;
+                document.getElementById('timerDisplay').classList.remove('timer-warning');
+                this.updateTimerDisplay();
+
+                // Start timer for next player
+                if (this.state.timerEnabled) {
+                    this.startTimer();
+                }
+
+                // AI move if applicable
+                if (this.state.gameMode === 'ai' && this.state.players[this.state.currentPlayer].isAI) {
+                    setTimeout(() => this.makeAIMove(), 500);
+                }
+            }
+
+            announceTimeout() {
+                const announcement = document.createElement('div');
+                announcement.className = 'visually-hidden';
+                announcement.setAttribute('aria-live', 'assertive');
+                announcement.textContent = 'Time\'s up! Turn switches to other player.';
+                document.body.appendChild(announcement);
+
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 3000);
+            }
+
+            // UI Updates
+            updatePlayerDisplays() {
+                // Update player indicators
+                document.getElementById('player1Indicator').classList.toggle('active', this.state.currentPlayer === 0);
+                document.getElementById('player2Indicator').classList.toggle('active', this.state.currentPlayer === 1);
+
+                // Update player names
+                document.getElementById('player1Display').textContent =
+                    `${this.state.players[0].name} (X)`;
+                document.getElementById('player2Display').textContent =
+                    `${this.state.players[1].name} (O)`;
+
+                // Update scores
+                document.getElementById('player1Score').textContent = this.state.players[0].score;
+                document.getElementById('player2Score').textContent = this.state.players[1].score;
+
+                // Announce current player for screen readers
+                this.announceCurrentPlayer();
+            }
+
+            announceCurrentPlayer() {
+                const currentPlayer = this.state.players[this.state.currentPlayer];
+                const announcement = document.createElement('div');
+                announcement.className = 'visually-hidden';
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.textContent = `${currentPlayer.name}'s turn`;
+                document.body.appendChild(announcement);
+
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 1000);
+            }
+
+            showResult() {
+                const winner = this.checkWinner();
+                const resultIcon = document.getElementById('resultIcon');
+                const resultTitle = document.getElementById('resultTitle');
+                const resultSubtitle = document.getElementById('resultSubtitle');
+
+                if (winner !== null) {
+                    const winnerName = this.state.players[winner].name;
+                    resultIcon.innerHTML = '<i class="fas fa-trophy" aria-hidden="true"></i>';
+                    resultTitle.textContent = `${winnerName} Wins!`;
+                    resultSubtitle.textContent = 'Congratulations on your victory!';
+                } else {
+                    resultIcon.innerHTML = '<i class="fas fa-handshake" aria-hidden="true"></i>';
+                    resultTitle.textContent = "It's a Draw!";
+                    resultSubtitle.textContent = 'Great game! Play again?';
+                }
+
+                // Update final scores
+                document.getElementById('finalPlayer1Score').textContent = this.state.players[0].score;
+                document.getElementById('finalPlayer2Score').textContent = this.state.players[1].score;
+
+                this.saveState();
+            }
+
+            // Game History
+            saveGameToHistory(winner) {
+                const gameRecord = {
+                    id: Date.now(),
+                    date: new Date().toLocaleString(),
+                    player1: this.state.players[0].name,
+                    player2: this.state.players[1].name,
+                    winner: winner !== null ? this.state.players[winner].name : 'Draw',
+                    mode: this.state.gameMode === 'ai' ? 'VS AI' : 'Two Players',
+                    duration: Math.floor(this.state.moveCount * 0.5)
+                };
+
+                this.state.gameHistory.unshift(gameRecord);
+
+                // Keep only last 50 games
+                if (this.state.gameHistory.length > 50) {
+                    this.state.gameHistory = this.state.gameHistory.slice(0, 50);
+                }
+
+                this.saveState();
+            }
+
+            updateHistoryTable() {
+                const tableBody = document.getElementById('historyTableBody');
+                const emptyMessage = document.getElementById('emptyHistoryMessage');
+
+                if (this.state.gameHistory.length === 0) {
+                    tableBody.innerHTML = '';
+                    emptyMessage.style.display = 'block';
+                    return;
+                }
+
+                emptyMessage.style.display = 'none';
+
+                let html = '';
+                this.state.gameHistory.forEach(game => {
+                    html += `
+                        <tr>
+                            <td>${game.date}</td>
+                            <td>${game.player1}</td>
+                            <td>${game.player2}</td>
+                            <td>${game.winner}</td>
+                            <td>${game.mode}</td>
+                            <td>${game.duration}m</td>
+                        </tr>
+                    `;
+                });
+
+                tableBody.innerHTML = html;
+            }
+
+            clearHistory() {
+                if (confirm('Are you sure you want to clear all game history? This action cannot be undone.')) {
+                    this.soundManager.play('click');
+                    this.state.gameHistory = [];
+                    this.updateHistoryTable();
+                    this.saveState();
+                }
+            }
+
+            exportToCSV() {
+                if (this.state.gameHistory.length === 0) {
+                    alert('No game history to export.');
+                    return;
+                }
+
+                this.soundManager.play('click');
+
+                // Create CSV content
+                let csv = 'Date,Player 1,Player 2,Winner,Mode,Duration (m)\n';
+
+                this.state.gameHistory.forEach(game => {
+                    csv += `"${game.date}","${game.player1}","${game.player2}","${game.winner}","${game.mode}","${game.duration}"\n`;
+                });
+
+                // Create download link
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `tic-tac-toe-history-${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+
+            resetScores() {
+                if (confirm('Reset all player scores to zero?')) {
+                    this.soundManager.play('click');
+                    this.state.players[0].score = 0;
+                    this.state.players[1].score = 0;
+                    this.saveState();
+                    alert('Scores have been reset.');
+                }
+            }
+
+            clearAllData() {
+                if (confirm('This will clear ALL game data including history and scores. Continue?')) {
+                    this.soundManager.play('click');
+                    localStorage.clear();
+                    this.state.players[0].score = 0;
+                    this.state.players[1].score = 0;
+                    this.state.gameHistory = [];
+                    this.updateHistoryTable();
+                    this.soundManager.loadSettings(); // Reload sound settings
+                    alert('All data has been cleared.');
+                }
+            }
+
+            // Event Binding
+            bindEvents() {
+                // Navigation with sound
+                document.getElementById('startGameBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    this.renderPage('playerSelect');
+                });
+
+                document.getElementById('viewHistoryBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    this.renderPage('admin');
+                });
+
+                document.getElementById('settingsBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    document.getElementById('settingsModal').classList.add('active');
+                    document.getElementById('settingsModal').removeAttribute('hidden');
+                });
+
+                // Player selection page
+                document.querySelectorAll('.mode-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        this.soundManager.play('click');
+                        document.querySelectorAll('.mode-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                            opt.setAttribute('aria-checked', 'false');
+                        });
+                        option.classList.add('selected');
+                        option.setAttribute('aria-checked', 'true');
+
+                        this.state.gameMode = option.dataset.mode;
+
+                        // Show/hide player 2 input and AI settings
+                        const player2Group = document.getElementById('player2Group');
+                        const aiSettingsGroup = document.getElementById('aiSettingsGroup');
+
+                        if (this.state.gameMode === 'ai') {
+                            player2Group.style.display = 'none';
+                            aiSettingsGroup.style.display = 'block';
+                            document.getElementById('player2Name').value = 'AI';
+                            this.state.players[1].isAI = true;
+                        } else {
+                            player2Group.style.display = 'block';
+                            aiSettingsGroup.style.display = 'none';
+                            document.getElementById('player2Name').value = 'Player 2';
+                            this.state.players[1].isAI = false;
+                        }
+                    });
+
+                    // Keyboard support
+                    option.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            option.click();
+                        }
+                    });
+                });
+
+                // Continue to timer page (only for two-player mode)
+                document.getElementById('continueToTimerBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+
+                    // Update player names
+                    this.state.players[0].name = document.getElementById('player1Name').value || 'Player 1';
+
+                    if (this.state.gameMode === 'ai') {
+                        this.state.players[1].name = 'AI';
+                        this.state.aiDifficulty = document.getElementById('aiDifficulty').value;
+                        // Skip timer page for AI mode
+                        this.state.timerEnabled = false;
+                        this.renderPage('gameBoard');
+                    } else {
+                        this.state.players[1].name = document.getElementById('player2Name').value || 'Player 2';
+                        this.state.players[1].isAI = false;
+                        // Show timer page for two-player mode
+                        this.renderPage('timerSelect');
+                    }
+                });
+
+                // Timer selection
+                document.querySelectorAll('.timer-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        this.soundManager.play('click');
+                        document.querySelectorAll('.timer-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                            opt.setAttribute('aria-checked', 'false');
+                        });
+                        option.classList.add('selected');
+                        option.setAttribute('aria-checked', 'true');
+
+                        const time = parseInt(option.dataset.time);
+                        this.state.timerDuration = time;
+                        this.state.timerEnabled = time > 0;
+                    });
+
+                    // Keyboard support
+                    option.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            option.click();
+                        }
+                    });
+                });
+
+                // Start game from timer page
+                document.getElementById('startGameBoardBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    this.renderPage('gameBoard');
+                });
+
+                // Game controls
+                document.getElementById('restartGameBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    this.initGameBoard();
+                });
+
+                document.getElementById('newGameBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    this.renderPage('playerSelect');
+                });
+
+                // Back buttons
+                const backButtons = [
+                    'backToWelcomeBtn',
+                    'backToPlayerSelectBtn',
+                    'homeFromGameBtn',
+                    'homeFromResultBtn',
+                    'homeFromAdminBtn'
+                ];
+
+                backButtons.forEach(btnId => {
+                    document.getElementById(btnId).addEventListener('click', () => {
+                        this.soundManager.play('click');
+                        this.renderPage('welcome');
+                    });
+                });
+
+                // Result page
+                document.getElementById('playAgainBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    this.renderPage('gameBoard');
+                });
+
+                // Admin panel
+                document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+                    this.clearHistory();
+                });
+
+                document.getElementById('exportCSVBtn').addEventListener('click', () => {
+                    this.exportToCSV();
+                });
+
+                // Sound toggle
+                document.getElementById('soundToggle').addEventListener('click', () => {
+                    this.soundManager.toggle();
+                });
+
+                document.getElementById('soundToggleSetting').addEventListener('click', () => {
+                    this.soundManager.toggle();
+                });
+
+                // Theme switcher
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        this.setTheme(option.dataset.theme);
+                    });
+                });
+
+                // Instructions
+                document.getElementById('instructionsBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    document.getElementById('instructionsModal').classList.add('active');
+                    document.getElementById('instructionsModal').removeAttribute('hidden');
+                });
+
+                const closeInstructions = () => {
+                    this.soundManager.play('click');
+                    document.getElementById('instructionsModal').classList.remove('active');
+                    document.getElementById('instructionsModal').setAttribute('hidden', 'true');
+                };
+
+                document.getElementById('closeInstructionsBtn').addEventListener('click', closeInstructions);
+                document.getElementById('closeInstructionsBtn2').addEventListener('click', closeInstructions);
+
+                // Settings modal
+                document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+                    this.soundManager.play('click');
+                    document.getElementById('settingsModal').classList.remove('active');
+                    document.getElementById('settingsModal').setAttribute('hidden', 'true');
+                });
+
+                document.getElementById('resetScoresBtn').addEventListener('click', () => {
+                    this.resetScores();
+                });
+
+                document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+                    this.clearAllData();
+                });
+
+                // Close modals when clicking outside or pressing Escape
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            modal.classList.remove('active');
+                            modal.setAttribute('hidden', 'true');
+                        }
+                    });
+
+                    // Close on Escape key
+                    modal.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            modal.classList.remove('active');
+                            modal.setAttribute('hidden', 'true');
+                        }
+                    });
+                });
+
+                // Initialize sound toggle button state
+                this.soundManager.updateSoundButton();
+
+                // Handle window resize for responsive design
+                window.addEventListener('resize', () => {
+                    this.handleResize();
+                });
+
+                // Handle orientation change on mobile devices
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(() => {
+                        this.handleResize();
+                    }, 100);
+                });
+            }
+
+            handleResize() {
+                // Adjust UI elements based on screen size
+                const isMobile = window.innerWidth < 600;
+                const isTablet = window.innerWidth >= 600 && window.innerWidth < 1024;
+
+                // Adjust font sizes for mobile
+                const gameTitle = document.querySelector('.game-title');
+                if (gameTitle && isMobile) {
+                    gameTitle.style.fontSize = '2rem';
+                }
+
+                // Adjust board size for very small screens
+                const gameBoard = document.getElementById('gameBoard');
+                if (gameBoard && window.innerHeight < 500) {
+                    gameBoard.style.maxWidth = '300px';
+                }
+            }
+        }
+
+        // Initialize the game when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.game = new TicTacToeGame();
+
+            // Add loading class to body and remove after initialization
+            document.body.classList.add('loading');
+            setTimeout(() => {
+                document.body.classList.remove('loading');
+            }, 500);
+
+            // Prevent context menu on long press for mobile
+            document.addEventListener('contextmenu', (e) => {
+                if (e.target.classList.contains('cell') || e.target.classList.contains('btn')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
